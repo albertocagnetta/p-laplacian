@@ -81,8 +81,12 @@ h1 i { white-space: nowrap; }
   padding: clamp(.7rem, 2.2vw, 1.1rem);
   border-bottom: 1px solid var(--line);
 }
-.formula math { font-family: var(--math); font-size: clamp(1.03rem, 3.4vw, 1.5rem); }
-.formula math + math { color: var(--muted); font-size: clamp(.9rem, 2.6vw, 1.18rem); }
+.formula math {
+  font-family: var(--math);
+  font-size: clamp(1.2rem, 3.8vw, 1.75rem);
+  -webkit-text-stroke: .014em currentColor;
+}
+.formula math + math { color: var(--sky); font-size: clamp(1.04rem, 3vw, 1.3rem); }
 .equation svg { display: block; width: 100%; max-height: 13.25rem; padding: .4rem .35rem .15rem; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .action {
@@ -164,9 +168,9 @@ h1 i { white-space: nowrap; }
   </header>
   <div class="equation" aria-label="Equation and stationary example">
     <div class="formula">
-      <math><mrow><msup><mrow><mo>(</mo><msub><mi>ϕ</mi><mi>p</mi></msub><mo>(</mo><msup><mi>u</mi><mo>′</mo></msup><mo>)</mo><mo>)</mo></mrow><mo>′</mo></msup>
+      <math><mrow><msup><mrow><mo>(</mo><msub><mi>φ</mi><mi>p</mi></msub><mo>(</mo><msup><mi>u</mi><mo>′</mo></msup><mo>)</mo><mo>)</mo></mrow><mo>′</mo></msup>
       <mo>+</mo><mi>a</mi><mo>(</mo><mi>t</mi><mo>)</mo><msup><mi>u</mi><mi>γ</mi></msup><mo>=</mo><mn>0</mn></mrow></math>
-      <math><mrow><msub><mi>ϕ</mi><mi>p</mi></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>|</mo><mi>s</mi><mo>|</mo></mrow><mrow><mi>p</mi><mo>−</mo><mn>2</mn></mrow></msup><mi>s</mi></mrow></math>
+      <math><mrow><msub><mi>φ</mi><mi>p</mi></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>|</mo><mi>s</mi><mo>|</mo></mrow><mrow><mi>p</mi><mo>−</mo><mn>2</mn></mrow></msup><mi>s</mi></mrow></math>
     </div>
     <svg data-visual viewBox="0 0 720 184" role="img" aria-labelledby="plot-title" focusable="false">
       <title id="plot-title">Decreasing solution u(t) with an inflection at the interface, shown for p = 2.</title>
@@ -321,4 +325,3 @@ h1 i { white-space: nowrap; }
 </script>
 </body>
 </html>
-
