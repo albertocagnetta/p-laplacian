@@ -6,7 +6,7 @@
     const model = FlowScene.createModel();
     model.group.scale.set(...FlowScene.placement.scale);
     model.group.position.set(...FlowScene.placement.position);
-    scene.add(model.group, OrbitViewer.makePoster('target.png', 1120 / 1600, .72));
+    scene.add(model.group, OrbitViewer.makePoster('target.png?v=ocean-targets-v1', 1120 / 1600, .72));
 
     const ambient = new T.AmbientLight(0xffffff, 1.3);
     const key = new T.DirectionalLight(0xffffff, 1);
