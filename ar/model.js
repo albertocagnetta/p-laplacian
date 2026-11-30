@@ -267,8 +267,11 @@
     function drawStreaks() {
       for (const { mesh, phase } of streaks) {
         const x = (elapsed / 7 + phase) % 1;
+        const flux = fluxAt(x);
         mesh.position.x = (length - .62) * (x - .5);
-        mesh.material.opacity = Math.sin(Math.PI * x) ** .65 * (.34 + .66 * fluxAt(x));
+        // Scale only the length, with a minimum so the arrowhead stays legible.
+        mesh.scale.x = T.MathUtils.lerp(.44, 1.08, flux);
+        mesh.material.opacity = Math.sin(Math.PI * x) ** .65 * (.34 + .66 * flux);
       }
     }
 
