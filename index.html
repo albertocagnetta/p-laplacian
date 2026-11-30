@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0a2530">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta name="description" content="Explore the p-Laplacian poster by Alberto Cagnetta in augmented reality and watch the video on the ratio Q.">
+<meta name="description" content="Explore Alberto Cagnetta’s p-Laplacian poster, with two augmented reality experiences and videos in the interactive poster.">
 <meta property="og:title" content="A uniqueness result for two-step indefinite p-Laplacian equations">
-<meta property="og:description" content="Research poster by Alberto Cagnetta, with an AR model and a video on the ratio Q.">
+<meta property="og:description" content="Research poster by Alberto Cagnetta, with augmented reality and videos in the interactive poster.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://albertocagnetta.github.io/p-laplacian/">
 <meta property="og:image" content="https://albertocagnetta.github.io/p-laplacian/ar/target.png">
@@ -108,9 +108,7 @@ h1 i { white-space: nowrap; }
 .action strong { display: block; font-weight: 400; }
 .action small { display: block; margin-top: .1rem; font-size: .88rem; }
 .primary { background: var(--sky); color: #0c3543; border-color: var(--sky); }
-.secondary { background: var(--panel); color: var(--ink); border-color: var(--line); }
 .primary:hover { background: #e1f2f7; }
-.secondary:hover { background: #194250; }
 @media (hover: hover) { .action:hover { transform: translateY(-2px); } }
 .action:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #f5c99d; outline-offset: 3px; }
@@ -203,11 +201,6 @@ h1 i { white-space: nowrap; }
       <span><strong>Explore the phase towers in AR</strong><small>Scan the phase plane or open the 3D preview.</small></span>
       <span aria-hidden="true">→</span>
     </a>
-    <a class="action secondary" data-action="quotient-video" href="https://www.youtube.com/watch?v=Y1tebolJTZk" target="_blank" rel="noopener">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="m10 8 6 4-6 4V8Z"/></svg>
-      <span><strong>Watch the video on the ratio <i>Q</i></strong><small>YouTube</small></span>
-      <span aria-hidden="true">↗</span>
-    </a>
   </nav>
 </div>
 </section>
@@ -217,14 +210,11 @@ h1 i { white-space: nowrap; }
 (() => {
   const menu = document.querySelector('.actions');
   menu.querySelector('.explore strong').textContent = posterResources.exploreLabel;
-  const prototypes = {
-    ar: menu.querySelector('[data-action="flow-ar"]').cloneNode(true),
-    video: menu.querySelector('[data-action="quotient-video"]').cloneNode(true)
-  };
-  const available = posterResources.actions.filter(action => action.href);
+  const arTemplate = menu.querySelector('[data-action="flow-ar"]').cloneNode(true);
+  const available = posterResources.actions.filter(action => action.type === 'ar' && action.href);
   const existing = new Map([...menu.querySelectorAll('[data-action]')].map(link => [link.dataset.action, link]));
   for (const action of available) {
-    const link = existing.get(action.id) || prototypes[action.type].cloneNode(true);
+    const link = existing.get(action.id) || arTemplate.cloneNode(true);
     link.dataset.action = action.id;
     link.href = action.href;
     const label = link.querySelector('strong');
