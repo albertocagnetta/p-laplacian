@@ -29,3 +29,70 @@ footer{color:var(--muted);font-size:12px;padding-top:26px;padding-bottom:20px}[h
 
 nav a{white-space:nowrap}
 @media(max-width:375px){header{flex-wrap:wrap;gap:2px;padding-block:8px}nav a{padding-inline:6px}}
+
+/* Keep the original layout until the camera has started. */
+body.camera-on { overflow: hidden; }
+.camera-on header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  background: var(--paper);
+}
+.camera-on .heading,
+.camera-on .camera-instructions,
+.camera-on .legend,
+.camera-on .layout > div > .explain,
+.camera-on .aside,
+.camera-on footer { display: none; }
+
+.camera-on #stage {
+  --camera-aspect: 1.333333;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, calc(100vh * var(--camera-aspect)));
+  width: min(100dvw, calc(100dvh * var(--camera-aspect)));
+  height: auto;
+  aspect-ratio: var(--camera-aspect);
+  border: 0;
+  border-radius: 0;
+}
+
+#camera-hud {
+  position: fixed;
+  z-index: 2;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+#camera-hud .chip,
+#level-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+#camera-hud .chip {
+  padding: 6px 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+#camera-hud > button, #level-panel { pointer-events: auto; }
+#level-panel { width: min(100%, 22rem); }
+#level-panel summary {
+  padding: 8px 12px;
+  color: var(--teal);
+  cursor: pointer;
+}
+#level-panel #controls {
+  padding: 0 12px 4px;
+  max-height: 35vh;
+  max-height: 35dvh;
+  overflow: auto;
+}
+#level-panel .level { margin-top: 8px; }
