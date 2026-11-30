@@ -40,10 +40,10 @@
       anchor.addEventListener('targetLost',()=>{
         if(current!==id)return;
         current='';tracking=false;levelPanel.hidden=true;fluxPause.hidden=true;
-        message('Point at the whole printed figure.');
+        message('Point at the whole figure.');
       });
     }
-    scene.addEventListener('loaded',()=>{start.disabled=false;message('Place the target on a second screen or print it.')},{once:true});
+    scene.addEventListener('loaded',()=>{start.disabled=false;message('Scan the poster or open the target on a second screen.')},{once:true});
     const cameraSystem = () => scene.systems['mindar-image-system'];
     function fitCameraFrame() {
       const system = cameraSystem();
@@ -69,7 +69,7 @@
     scene.addEventListener('arError',failure);
     scene.addEventListener('arReady',()=>{
       start.hidden=true;
-      message('Point at the whole printed figure.');
+      message('Point at the whole figure.');
       hud.prepend(status);
       hud.hidden = false;
       document.body.classList.add('camera-on');
