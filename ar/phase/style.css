@@ -96,3 +96,16 @@ body.camera-on { overflow: hidden; }
   overflow: auto;
 }
 #level-panel .level { margin-top: 8px; }
+
+@font-face {
+  font-family: "Poster Math";
+  src: url(../../fonts/poster-math.woff2) format("woff2");
+  font-display: swap;
+}
+math { font-family: "Poster Math", math; }
+.level label, .level output { font-size: 1.15em; }
+.level label math { math-style: normal; }
+.level output { margin-left: .2em; }
+.presets math { font-size: 1.15em; }
+.results dt > math { font-size: 1.12em; }
+.tower-explanation p + p { margin-top: .55em; }

@@ -1,10 +1,18 @@
 window.PhaseUI = function(model, initial=1) {
   const slider=document.querySelector('#height');
-  const readout=document.querySelector('#readout');
+  const readout=document.querySelector('#readout math');
   const toggle=document.querySelector('#play');
   const states=[...document.querySelectorAll('[data-result]')];
   const points=[[0,2],[2.0,1],[3.6,1],[5.15,.25],[6.75,.25],[7.4,0],[7.7,0],[11,2]];
   let elapsed=0, playing=true, level=NaN;
+  function showReadout(...tokens){
+    if(readout.textContent===tokens.map(([,text])=>text).join(''))return;
+    readout.replaceChildren(...tokens.map(([tag,text])=>{
+      const token=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);
+      token.textContent=text;
+      return token;
+    }));
+  }
   function show(value){
     if(value===level)return;
     level=value;
@@ -14,12 +22,17 @@ window.PhaseUI = function(model, initial=1) {
       el.classList.toggle('absent',!result[i]);
     });
     const rounded=Number(value.toFixed(3));
-    let display=String(rounded);
-    if(value===model.threshold)display='L ≈ 0.512';
-    else if(rounded===0 && value>0)display='< 0.001';
-    else if(rounded===2 && value<2)display='< 2';
-    else if(rounded===0.512)display=value>model.threshold?'just above L':'just below L';
-    readout.textContent=display;
+    if(value===model.threshold){
+      showReadout(['mo','='],['mi','L'],['mo','≈'],['mn',model.threshold.toFixed(3)]);
+    }else if(rounded===0 && value>0){
+      showReadout(['mo','<'],['mn','0.001']);
+    }else if(rounded===2 && value<2){
+      showReadout(['mo','<'],['mn','2']);
+    }else if(rounded===Number(model.threshold.toFixed(3))){
+      showReadout(['mo',value>model.threshold?'>':'<'],['mi','L']);
+    }else{
+      showReadout(['mo','='],['mn',String(rounded)]);
+    }
     slider.value=value;
     document.querySelectorAll('[data-level]').forEach(b=>{
       const x=b.dataset.level==='L'?model.threshold:Number(b.dataset.level);
