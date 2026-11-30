@@ -11,7 +11,7 @@ const posterResources = {
     { id: 'quotient-video', figure: 'quotient', label: 'Watch the video on the ratio Q',
       href: 'https://www.youtube.com/watch?v=Y1tebolJTZk', note: 'YouTube', type: 'video' },
     { id: 'periodic-video', figure: 'periodic', label: 'Watch how to recover a periodic solution',
-      href: 'https://youtu.be/WSkJY1ATsMg', note: 'From Neumann to periodic · YouTube',
+      href: 'https://www.youtube.com/watch?v=RgyEcFbfpIM', note: 'From Neumann to periodic · YouTube',
       type: 'video', embed: true },
     { id: 'phase-video', figure: 'phase', label: 'Watch the phase-plane construction',
       href: '', note: 'Video', type: 'video' }
