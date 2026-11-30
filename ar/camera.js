@@ -1,7 +1,9 @@
 const statusLine = document.getElementById('status');
 const startButton = document.getElementById('start');
 const pauseButton = document.getElementById('pause');
-const cameraFrame = document.getElementById('camera-frame');
+const cameraFrame = document.getElementById('stage');
+const cameraHud = document.getElementById('camera-hud');
+const retryButton = document.getElementById('retry');
 
 function enableCameraZoom(track) {
   const range = track?.getCapabilities?.().zoom;
@@ -66,40 +68,59 @@ if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
   `;
   const anchor = scene.querySelector('#anchor');
   let started = false;
+  const cameraSystem = () => scene.systems['mindar-image-system'];
+
   function fitCameraFrame() {
-    const system = scene.systems['mindar-image-system'];
+    const system = cameraSystem();
     const { videoWidth, videoHeight } = system.video;
+    if (!videoWidth || !videoHeight) return;
     cameraFrame.style.setProperty('--camera-aspect', videoWidth / videoHeight);
     scene.resize();
     // MindAR uses this same frame to size the video and project the 3D model.
     system._resize();
   }
 
+  const frameObserver = new ResizeObserver(fitCameraFrame);
+
   function cameraError() {
+    frameObserver.disconnect();
+    cameraSystem().video?.removeEventListener('resize', fitCameraFrame);
+    document.body.classList.remove('camera-on');
+    cameraFrame.append(statusLine);
+    cameraHud.hidden = true;
     statusLine.textContent = 'Camera unavailable. Check the camera permission and reload this page to try again.';
+    startButton.hidden = true;
+    retryButton.hidden = false;
   }
 
-  scene.addEventListener('loaded', () => { startButton.disabled = false; }, { once: true });
+  retryButton.addEventListener('click', () => window.location.reload());
+  scene.addEventListener('loaded', () => {
+    statusLine.textContent = 'Ready to scan';
+    startButton.disabled = false;
+  }, { once: true });
   startButton.addEventListener('click', async () => {
     startButton.disabled = true;
     statusLine.textContent = 'Starting camera…';
     started = true;
     try {
-      await scene.systems['mindar-image-system'].start();
+      await cameraSystem().start();
     } catch {
       cameraError();
     }
   });
   scene.addEventListener('arReady', () => {
-    const video = scene.systems['mindar-image-system'].video;
+    const video = cameraSystem().video;
+    cameraHud.prepend(statusLine);
+    cameraHud.hidden = false;
+    document.body.classList.add('camera-on');
     fitCameraFrame();
     video.addEventListener('resize', fitCameraFrame);
-    document.body.classList.add('camera-on');
+    frameObserver.observe(cameraFrame);
     statusLine.textContent = 'Point your camera at the whole figure.';
     startButton.hidden = true;
     pauseButton.hidden = false;
     enableCameraZoom(video.srcObject?.getVideoTracks()[0]);
-  });
+  }, { once: true });
   scene.addEventListener('arError', cameraError);
   anchor.addEventListener('targetFound', () => {
     statusLine.textContent = 'Figure found. Move slightly to the side to see the model in depth.';
@@ -109,7 +130,7 @@ if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
   });
   // Keep the camera active only while this page is in use.
   window.addEventListener('pagehide', () => {
-    if (started) scene.systems['mindar-image-system'].video?.srcObject?.getTracks().forEach(track => track.stop());
+    if (started) cameraSystem().video?.srcObject?.getTracks().forEach(track => track.stop());
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted && started) window.location.reload();

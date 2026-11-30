@@ -1,37 +1,60 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Augmented reality | Poster</title>
-<link rel="stylesheet" href="style.css?v=full-frame">
-<script defer src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-<script defer src="profile.js"></script>
-<script defer src="model.js?v=flux-arrow-length"></script>
-<script defer src="target-pose.js?v=1"></script>
-<script defer src="camera.js?v=ocean-concave-v2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow and concentration · Camera AR</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="phase/style.css?v=camera-frame">
+  <link rel="stylesheet" href="style.css?v=shared-camera-layout">
+  <script defer src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script defer src="profile.js"></script>
+  <script defer src="model.js?v=flux-arrow-length"></script>
+  <script defer src="target-pose.js?v=1"></script>
+  <script defer src="camera.js?v=shared-camera-layout"></script>
 </head>
 <body>
-<header><strong>Augmented reality</strong><nav aria-label="Viewer mode"><a href="preview.html">3D preview</a><a href="../">Back to poster</a></nav></header>
-<main id="controls">
-  <p id="status" role="status">Use the camera to scan the two-panel weight and concentration figure.</p>
-  <div>
-    <button id="start" type="button" disabled>Start camera</button>
+<header>
+  <strong>Alberto Cagnetta</strong>
+  <nav aria-label="Viewer mode">
+    <a href="../">Poster</a>
+    <a href="preview.html">3D preview</a>
+    <a href="./" aria-current="page">Camera AR</a>
+  </nav>
+</header>
+<main>
+  <div class="heading">
+    <h1>Steady concentration, ongoing transport</h1>
+    <p>Flow through a porous slab</p>
+  </div>
+  <div class="layout">
+    <div class="stage camera" id="stage">
+      <img class="scan-target-preview" src="target.png?v=ocean-concave-v2" alt="Sign-changing weight above the steady concentration profile" width="1800" height="900">
+      <span class="chip" id="status" role="status">Loading viewer…</span>
+    </div>
+    <div>
+      <section class="panel camera-instructions">
+        <h2>Scan the weight and concentration figure</h2>
+        <p class="explain">Point the camera straight at both panels of the figure. Once the model appears, move slightly to the side to see it in depth.</p>
+        <button class="primary" id="start" type="button" disabled>Start camera</button>
+        <button id="retry" type="button" hidden>Reload</button>
+      </section>
+      <div class="aside">
+        <a href="target.pdf?v=ocean-concave-v2" target="_blank" rel="noopener">Print the target (PDF)</a>
+        <a href="target.png?v=ocean-concave-v2" target="_blank" rel="noopener">Open target image</a>
+      </div>
+    </div>
+  </div>
+  <div id="camera-hud" hidden>
     <button id="pause" type="button" hidden>Pause animation</button>
+    <div id="camera-zoom" hidden>
+      <label for="zoom">Camera zoom</label>
+      <input id="zoom" type="range">
+      <output id="zoom-value" for="zoom"></output>
+      <span id="zoom-message" role="status"></span>
+    </div>
   </div>
-  <div id="camera-zoom" hidden>
-    <label for="zoom">Camera zoom</label>
-    <input id="zoom" type="range">
-    <output id="zoom-value" for="zoom"></output>
-    <span id="zoom-message" role="status"></span>
-  </div>
-  <details class="target-help">
-    <summary>Show me the figure</summary>
-    <img src="target.png?v=ocean-concave-v2" alt="Sign-changing weight above the steady concentration profile" width="1800" height="900">
-    <a href="target.pdf?v=ocean-concave-v2" target="_blank" rel="noopener">Print the target (PDF)</a>
-  </details>
 </main>
-<div id="camera-frame"></div>
 </body>
 </html>
