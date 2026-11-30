@@ -10,8 +10,8 @@ const figures = {
   periodic: {
     section: '2 · An open question', title: 'Neumann and periodic solutions',
     description: 'Follow the reflection of a Neumann solution across a turning point to build a full period.',
-    alt: 'A Neumann profile and its reflection form a periodic solution.',
-    image: 'periodic.webp?v=2'
+    alt: 'A periodic profile with matching endpoint values and slopes and two marked turning points.',
+    image: 'periodic.webp?v=hd'
   },
   phase: {
     section: proofSection, title: 'Phase plane',
