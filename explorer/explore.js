@@ -1,159 +1,179 @@
+const proofSection = '3 · Two arcs, one match, one ratio';
 const figures = {
-  periodic: { section: '2 · An open question', title: 'From Neumann to periodic',
-    caption: 'See how reflecting the Neumann solution across a turning point builds a full period.' },
-  flow: { section: '1 · A weight that changes sign once', title: 'Weight and solution', caption: 'Follow the flow along the printed concentration profile in augmented reality.' },
-  phase: { section: '3 · Two arcs, one ratio, one crossing', title: 'The phase plane', caption: 'Explore how the two autonomous arcs meet at Z. Scan the printed phase plane to see the towers rise above it.' },
-  quotient: { section: '3 · Two arcs, one ratio, one crossing', title: 'The time-map quotient', caption: 'Watch how a horizontal level meets a monotone curve to determine whether a positive solution exists.' }
-};
-const el = id => document.getElementById(id);
-const overview = el('overview'), detail = el('detail'), plot = el('plot'), media = el('large');
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let current = '', changes = [];
-function stopMotion() {
-  changes.forEach(animation => animation.cancel());
-  changes = [];
-
-}
-function animate(node, frames, options) {
-  changes.push(node.animate(frames, options));
-}
-function zoom(from, to, image) {
-  if (!from.width || !to.width || motion.matches) return;
-  const clone = image.cloneNode(false);
-  clone.removeAttribute('id');
-  clone.alt = '';
-  Object.assign(clone.style, {position:'fixed',pointerEvents:'none',zIndex:10,top:to.top+'px',left:to.left+'px',width:to.width+'px',height:to.height+'px',transformOrigin:'0 0',background:'#fbfdfe'});
-  document.body.append(clone);
-  const animation = clone.animate([
-    {transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+','+from.height/to.height+')'},
-    {transform:'none'}
-  ], {duration:520,easing:'cubic-bezier(.23,.77,.23,1)'});
-  changes.push(animation);
-  animation.onfinish = animation.oncancel = () => clone.remove();
-}
-function condense(button, dots) {
-  for (let i=0; i<32; i++) {
-    const dot=document.createElement('i');
-    const t=i/32*2*Math.PI;
-    dot.style.left=(button.offsetWidth*(.5+.46*Math.cos(t)))+'px';
-    dot.style.top=(button.offsetHeight*(.5+.42*Math.sin(t)))+'px';
-    dots.append(dot);
-    const drift='translate('+Math.cos(t)*(32+i%5*6)+'px,'+Math.sin(t)*(22+i%3*5)+'px)';
-    animate(dot,[{opacity:0,transform:drift},{opacity:1,offset:.35},{opacity:0,transform:'none'}],{duration:440,delay:100+i%5*12,fill:'both',easing:'ease-out'});
+  flow: {
+    section: '1 · An equation with an indefinite weight', title: 'Weight and concentration',
+    description: 'The concentration falls from the production region to the consumption region. At steady state the profile stays fixed while the solute flows to the right.',
+    alt: 'The two-step weight changes sign at τ. Below it, the concentration decreases, first along a concave arc, then along a convex arc.',
+    scan: 'Point your camera at the concentration figure on the printed poster.',
+    preview: 'ar/preview.html'
+  },
+  periodic: {
+    section: '2 · An open question', title: 'Neumann and periodic solutions',
+    description: 'Follow the reflection of a Neumann solution across a turning point to build a full period.',
+    alt: 'A Neumann profile and its reflection form a periodic solution.',
+    image: 'periodic.webp?v=2'
+  },
+  phase: {
+    section: proofSection, title: 'Phase plane',
+    description: 'Follow the two arcs to the matching point Z, where the weight changes sign at t = τ.',
+    alt: 'The blue arc from α and the red arc to β join at Z in the phase plane.',
+    scan: 'Point your camera at the phase-plane figure on the printed poster.',
+    preview: 'ar/phase/preview.html'
+  },
+  quotient: {
+    section: proofSection, title: 'Time-map quotient',
+    description: 'A positive solution exists when the horizontal level τ/(T − τ) meets the graph of Q. Strict monotonicity makes this crossing unique.',
+    alt: 'Graphs of the time-map quotient Q in multiplicative and logarithmic coordinates.'
   }
-  animate(button,[{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'none'}],{duration:260,delay:390,fill:'backwards'});
-}
+};
+
+const byId = id => document.getElementById(id);
+const compact = matchMedia('(max-width: 900px)');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const buttons = new Map([...document.querySelectorAll('[data-key]')].map(button => [button.dataset.key, button]));
+const root = new URL('../', document.baseURI);
+const detail = byId('detail');
+const media = byId('large');
+const plot = byId('plot');
+let activeKey = '';
+let lastTrigger = null;
+let mapY = null;
+
 function actionsFor(key) {
   return posterResources.actions.filter(action => action.figure === key && action.href);
 }
-function youtubeEmbedUrl(url) {
-  const id = url.hostname === 'youtu.be' ? url.pathname.slice(1)
-    : (url.hostname === 'www.youtube.com' || url.hostname === 'youtube.com') && url.searchParams.get('v');
-  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
-  return 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
+
+function actionLink(label, href, primary = false) {
+  const link = document.createElement('a');
+  link.href = new URL(href, root);
+  link.textContent = label;
+  link.className = primary ? 'action primary' : 'action';
+  return link;
 }
-function showCommands(key) {
-  const commands = el('commands');
+
+function youtubeId(url) {
+  const id = url.hostname === 'youtu.be' ? url.pathname.slice(1)
+    : ['www.youtube.com', 'youtube.com'].includes(url.hostname) && url.searchParams.get('v');
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+
+function showActions(key) {
+  const commands = byId('commands');
   commands.replaceChildren();
+  const item = figures[key];
   for (const action of actionsFor(key)) {
-    const row = document.createElement('div');
-    row.className = 'command';
-    const link = document.createElement('a');
-    link.href = new URL(action.href, new URL('../', location.href));
-    link.textContent = action.label;
+    const link = actionLink(action.label, action.href, !commands.childElementCount);
     if (action.type === 'video') {
       link.target = '_blank';
       link.rel = 'noopener';
+      const id = action.embed && youtubeId(new URL(link.href));
+      if (id) {
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = link.className;
+        play.textContent = link.textContent;
+        play.addEventListener('click', () => {
+          const player = document.createElement('iframe');
+          player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
+          player.title = item.title + ' · YouTube video';
+          player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          player.allowFullscreen = true;
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+          plot.hidden = true;
+          media.append(player);
+          play.hidden = true;
+          player.focus();
+        }, { once: true });
+        commands.append(play);
+        link.textContent = 'Watch on YouTube';
+        link.className = 'action';
+      }
     }
-    const dots = document.createElement('div');
-    dots.className = 'particles';
-    dots.setAttribute('aria-hidden', 'true');
-    const embedUrl = action.embed && youtubeEmbedUrl(new URL(link.href));
-    let control = link;
-    if (embedUrl) {
-      const play = document.createElement('button');
-      play.type = 'button';
-      play.textContent = action.label;
-      play.addEventListener('click', () => {
-        const player = document.createElement('iframe');
-        player.src = embedUrl;
-        player.title = el('detailTitle').textContent + ' · YouTube video';
-        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        player.allowFullscreen = true;
-        player.referrerPolicy = 'strict-origin-when-cross-origin';
-        plot.hidden = true;
-        media.append(player);
-        play.hidden = true;
-        player.focus();
-      }, { once: true });
-      link.textContent = 'Watch on YouTube';
-      link.className = 'video-link';
-      row.append(play);
-      control = play;
+    commands.append(link);
+    if (action.type === 'ar' && item.preview) {
+      const note = document.createElement('p');
+      note.className = 'command-note';
+      note.textContent = item.scan;
+      commands.append(note, actionLink('Open 3D preview', item.preview));
     }
-    row.append(dots, link);
-    commands.append(row);
-    if (!motion.matches) condense(control, dots);
   }
 }
-function render() {
-  const key=location.hash.slice(1);
-  const item=Object.hasOwn(figures,key) && actionsFor(key).length ? figures[key] : null;
-  if ((item ? key : '') === current) return;
-  stopMotion();
-  const old=current;
-  const target=document.querySelector('[data-key="'+(item?key:old)+'"]');
-  const thumbnail=target.querySelector('img');
-  const player = media.querySelector('iframe');
-  const from=(item ? thumbnail : (player || plot)).getBoundingClientRect();
-  player?.remove();
-  plot.hidden = false;
-  current=item ? key : '';
-  overview.hidden=!!item;
-  detail.hidden=!item;
-  el('hint').hidden=!!item;
-  if(item) {
-    plot.src=thumbnail.src;plot.alt=thumbnail.parentElement.innerText;
-    const ratio=thumbnail.naturalWidth/thumbnail.naturalHeight;
-    if(Number.isFinite(ratio)) plot.style.aspectRatio=String(ratio);
-    el('sectionName').textContent=item.section;
-    el('detailTitle').textContent=item.title;
-    el('description').textContent=item.caption;
-    showCommands(key);
-    window.scrollTo(0,0);
-    el('detailTitle').focus({preventScroll:true});
-    if(!motion.matches) {
-      zoom(from,plot.getBoundingClientRect(),plot);
-      animate(plot,[{opacity:0},{opacity:1}],{duration:100,delay:400,fill:'backwards'});
 
+function selection() {
+  const key = location.hash.slice(1);
+  return buttons.has(key) && actionsFor(key).length ? key : '';
+}
+
+function render(focus = false) {
+  const selected = selection();
+  const key = selected || (!compact.matches && (actionsFor('phase').length ? 'phase' :
+    [...buttons.keys()].find(k => actionsFor(k).length))) || '';
+  const wasMobileDetail = document.body.classList.contains('show-detail');
+  const mobileDetail = Boolean(selected && compact.matches);
+  document.body.classList.toggle('show-detail', mobileDetail);
+  if (mobileDetail && !wasMobileDetail) window.scrollTo(0, 0);
+  detail.hidden = !key;
+  for (const [name, button] of buttons) {
+    if (key === name) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  if (activeKey !== key) {
+    media.querySelector('iframe')?.remove();
+    plot.hidden = false;
+    activeKey = key;
+    if (key) {
+      const item = figures[key];
+      plot.src = item.image || buttons.get(key).querySelector('img').src;
+      plot.alt = item.alt;
+      byId('sectionName').textContent = item.section;
+      byId('detailTitle').textContent = item.title;
+      byId('description').textContent = item.description;
+      showActions(key);
+      if (focus && !motion.matches) media.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 180 });
     }
-  } else {
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:'nearest'});
-    zoom(from,thumbnail.getBoundingClientRect(),thumbnail);
+  }
+  if (selected) lastTrigger = buttons.get(selected);
+  if (focus && selected) byId('detailTitle').focus({ preventScroll: true });
+  if (!selected && lastTrigger && focus) {
+    lastTrigger.focus({ preventScroll: true });
+    if (compact.matches && mapY !== null) window.scrollTo(0, mapY);
+    else lastTrigger.scrollIntoView({ block: 'nearest' });
+    mapY = null;
   }
 }
-for (const button of document.querySelectorAll('[data-key]')) {
-  const key = button.dataset.key;
-  const active = actionsFor(key).length > 0;
-  if (key === 'periodic') {
-    button.hidden = !active;
-  }
-  if (!active) {
-    button.disabled = true;
-    continue;
+
+for (const [key, button] of buttons) {
+  const actions = actionsFor(key);
+  button.disabled = !actions.length;
+  button.hidden = key === 'periodic' && !actions.length;
+  button.setAttribute('aria-controls', 'detail');
+  for (const type of new Set(actions.map(action => action.type))) {
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + type;
+    badge.textContent = type === 'ar' ? 'AR' : 'Video';
+    button.querySelector('.badges').append(badge);
   }
   button.addEventListener('click', () => {
-    history.pushState({posterFigure:true}, '', '#' + key);
-    render();
+    if (compact.matches) mapY = window.scrollY;
+    if (selection() !== key) {
+      if (history.state?.posterFigure) history.replaceState({ posterFigure: true }, '', '#' + key);
+      else history.pushState({ posterFigure: true }, '', '#' + key);
+    }
+    render(true);
   });
 }
+
 function backToMap() {
-  if(history.state?.posterFigure) history.back();
-  else {history.replaceState(null,'',location.pathname+location.search);render()}
+  if (history.state?.posterFigure) history.back();
+  else {
+    history.replaceState(null, '', location.pathname + location.search);
+    render(true);
+  }
 }
-el('back').addEventListener('click',backToMap);
-addEventListener('keydown', e=>{if(e.key==='Escape' && current)backToMap()});
-addEventListener('popstate',render);
-addEventListener('hashchange',render);
+byId('back').addEventListener('click', backToMap);
+addEventListener('keydown', event => {
+  if (event.key === 'Escape' && selection()) backToMap();
+});
+addEventListener('hashchange', () => render(true));
+compact.addEventListener('change', () => render(true));
 render();
