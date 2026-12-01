@@ -14,6 +14,6 @@ const posterResources = {
       href: 'https://www.youtube.com/watch?v=RgyEcFbfpIM', note: 'From Neumann to periodic · YouTube',
       type: 'video', embed: true },
     { id: 'phase-video', figure: 'phase', label: 'Watch the phase-plane construction',
-      href: '', note: 'Video', type: 'video' }
+      href: 'https://www.youtube.com/watch?v=optpd3yYjCc', note: 'YouTube', type: 'video', embed: true }
   ]
 };
