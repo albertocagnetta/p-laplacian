@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src blob:; media-src 'self' blob:">
+  <script src="../frame-guard.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flow and concentration · Camera AR</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="phase/style.css?v=camera-frame">
   <link rel="stylesheet" href="style.css?v=shared-camera-layout">
-  <script defer src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script defer src="phase/vendor/aframe.min.js"></script>
+  <script defer src="phase/vendor/mindar-image-aframe.prod.js"></script>
   <script defer src="profile.js"></script>
   <script defer src="model.js?v=flux-arrow-length"></script>
   <script defer src="target-pose.js?v=1"></script>
